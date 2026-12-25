@@ -6,7 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run --passWithNoTests",
+    "guard": "node scripts/guard.mjs",
+    "guard:types": "next typegen && tsc --noEmit",
+    "guard:imports": "depcruise . --config .dependency-cruiser.mjs --output-type err-long",
+    "guard:code": "eslint --config eslint.guard.mjs",
+    "guard:unused": "knip --config knip.json --no-config-hints",
+    "guard:copies": "jscpd . --config .jscpd.json",
+    "guard:instructions": "preflightrig check --strict --no-animation",
+    "guard:tests": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -15,12 +24,22 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "6.4.0",
+    "dependency-cruiser": "18.9.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "jscpd": "5.4.4",
+    "jsdom": "31.3.0",
+    "knip": "6.58.0",
+    "preflightrig": "0.4.0",
+    "server-only": "0.0.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.1.2"
   }
 }

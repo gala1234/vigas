@@ -15,3 +15,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- preflightrig:guard -->
+## How to work here
+
+- Install: `npm install`. Tests: `npm test`. Everything: `npm run guard`.
+- Tests are files that end in `.test.ts` or `.test.tsx`. The build is apart: `npm run build`.
+- Before you finish, run `npm run guard`. It says what is wrong, why, and what to do. Correct the code, not the guards. If a guard is wrong for this project, ask before you change it.
+- For a change in behaviour: agree on what is wanted first, with a copy of `specs/TEMPLATE.md`. Then a test that fails, then the code.
+- Before you say that it is done, ask the `reviewer` agent to compare the change with what was asked.
+- Decide each rule of the business in one place, and call it from the others.
+- Work on a branch, never on the main one.
+- The guards do not see who may do what. Check the user in every server action.
