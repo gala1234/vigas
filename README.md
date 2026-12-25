@@ -1,6 +1,6 @@
 # Vigas
 
-Calcula una viga sobre dos apoyos con una carga repartida: reacciones, momento y deformación. Es para aprender y no sustituye el cálculo de un técnico competente.
+Calcula una viga sobre dos apoyos con una carga repartida, una puntual o las dos: reacciones, momento y deformación. Es para aprender y no sustituye el cálculo de un técnico competente.
 
 ```bash
 npm install

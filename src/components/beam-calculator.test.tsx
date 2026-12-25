@@ -56,17 +56,17 @@ describe("the calculator", () => {
     expect(screen.getByText(warning)).toBeTruthy();
   });
 
-  test.each([[/luz/i, "m"], [/carga/i, "kN/m"], [/módulo/i, "GPa"], [/inercia/i, "cm⁴"]])("%s: its unit is announced, and a bad value hides the results", (label, unit) => {
+  test.each([[/luz/i, "m"], [/carga repartida/i, "kN/m"], [/carga puntual/i, "kN"], [/módulo/i, "GPa"], [/inercia/i, "cm⁴"]])("%s: its unit is announced, and a bad value hides the results", (label, unit) => {
     render(<BeamCalculator />);
     const described = (screen.getByLabelText(label).getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent);
     expect(described).toContain(unit);
-    write(label, "0");
+    write(label, "-1");
     expect(results()).toBeNull();
   });
 
   test("a load of 1.500 is not read as 1,5: it asks", () => {
     render(<BeamCalculator />);
-    write(/carga/i, "1.500");
+    write(/carga repartida/i, "1.500");
     expect(results()).toBeNull();
     expect(screen.getByText(/sin punto de miles/)).toBeTruthy();
   });
@@ -80,7 +80,7 @@ describe("the calculator", () => {
   test("a small result is not shown as 0", () => {
     render(<BeamCalculator />);
     write(/luz/i, "0,5");
-    write(/carga/i, "0,001");
+    write(/carga repartida/i, "0,001");
     expect(results()?.textContent).toContain("0,00025 kN");
     expect(results()?.textContent).not.toMatch(/[^\d,]0(,0+)? (kN|mm)/);
   });
@@ -89,5 +89,45 @@ describe("the calculator", () => {
     render(<BeamCalculator />);
     fireEvent.click(screen.getByLabelText("L/400"));
     expect(results()?.textContent).toContain("12,5 mm");
+  });
+
+  test("the example of the spec with a point load", () => {
+    render(<BeamCalculator />);
+    write(/inercia/i, "3892");
+    write(/carga puntual/i, "20");
+    write(/distancia/i, "2");
+    const text = results()?.textContent;
+    for (const part of ["37 kN", "33 kN", "54 kN·m", "a 2,00 m", "16,0 mm", "a 2,44 m", "P = 20 kN", "a = 2 m"]) expect(text).toContain(part);
+    expect(text).toMatch(/Cumple/);
+  });
+
+  test("a point load outside the beam is explained next to its distance", () => {
+    render(<BeamCalculator />);
+    write(/carga puntual/i, "20");
+    write(/distancia/i, "5");
+    expect(results()).toBeNull();
+    expect(screen.getByText("Tiene que estar entre los apoyos: más de 0 y menos de 5 m.")).toBeTruthy();
+  });
+
+  test("without any load it asks for one", () => {
+    render(<BeamCalculator />);
+    write(/carga repartida/i, "");
+    expect(results()).toBeNull();
+    expect(screen.getAllByText("Escribe al menos una carga, repartida o puntual.")).toHaveLength(2);
+    expect(screen.getByRole("status").textContent).toContain("Escribe al menos una carga");
+  });
+
+  test("a position next to a support is not shown on it", () => {
+    render(<BeamCalculator />);
+    write(/carga repartida/i, "0");
+    write(/carga puntual/i, "20");
+    write(/distancia/i, "4,999");
+    expect(results()?.textContent).toContain("a 4,999 m");
+  });
+
+  test("exactly on the limit it says so", () => {
+    render(<BeamCalculator />);
+    for (const [label, value] of [[/luz/i, "8,5"], [/carga repartida/i, "20"], [/módulo/i, "12,5"], [/inercia/i, "383828,125"]] as const) write(label, value);
+    expect(results()?.textContent).toContain("Está justo en el límite.");
   });
 });
